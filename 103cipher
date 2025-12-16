@@ -1,0 +1,142 @@
+#!/usr/bin/env python3
+##
+## EPITECH PROJECT, 2025
+## 103cipher
+## File description:
+## Main file
+##
+
+#!/usr/bin/env python3
+
+import sys
+import math
+
+def encryption(message_char, key_char):
+    identity_pad = [1, 0, 0, 0, 1, 0, 0, 0, 1]
+    key = [ord(c) for c in key_char]
+    key += identity_pad[len(key):9]
+    ascii_message = [ord(c) for c in message_char]
+    i = 0
+
+    if (len(key_char) == 1):
+        print(f"Key matrix:\n{key[0]}\n\nEncrypted message:")
+    if (2 <= len(key_char) <= 4):
+        print(f"Key matrix:\n{key[0]} {key[1]}\n{key[2]} {key[3]}\n\nEncrypted message:")
+    if (5 <= len(key_char) <= 9): 
+        print(f"Key matrix:\n{key[0]}\t{key[1]}\t{key[2]}")
+        if (key[4] == 1):
+            print(f"{key[3]}\t0\t{key[5]}")
+        else:
+            print(f"{key[3]}\t{key[4]}\t{key[5]}")
+        if (key[8] == 1):
+            print(f"{key[6]}\t{key[7]}\t0\n\nEncrypted message:")
+        else:
+            print(f"{key[6]}\t{key[7]}\t{key[8]}\n\nEncrypted message:")
+    if (len(key_char) > 9):
+        print(f"Key matrix:\n{key[0]} {key[1]} {key[2]} {key[3]}\n{key[4]} {key[5]} {key[6]} {key[7]}\n{key[8]} {ord((key_char[9]))} ", end = "")
+        if (len(key_char) == 10):
+            print(f"0 0\n0 0 0 0\n\nEncrypted message:")
+        if (len(key_char) == 11):
+            print(f"{key[10]} 0\n0 0 0 0\n\nEncrypted message:")
+        if (len(key_char) == 12):
+            print(f"{key[10]} {key[11]}\n0 0 0 0\n\nEncrypted message:")
+        if (len(key_char) == 13):
+            print(f"{key[10]} {key[11]}\n{key[12]} 0 0 0\n\nEncrypted message:")
+        if (len(key_char) == 14):
+            print(f"{key[10]} {key[11]}\n{key[12]} {key[13]} 0 0\n\nEncrypted message:")
+        if (len(key_char) == 15):
+            print(f"{key[10]} {key[11]}\n{key[12]} {key[13]} {key[14]} {key[15]}\n\nEncrypted message:")
+    while (len(ascii_message) % 3 != 0):
+        ascii_message.append(0)
+    while (i < len(ascii_message)):
+        if (ascii_message[i] * key[0] + ascii_message[i + 1] * key[3] + ascii_message[i + 2] * key[6] >= 1024):
+            print(f"{ascii_message[i] * key[0] + ascii_message[i + 1] * key[3] + ascii_message[i + 2] * key[6]}", end = "")
+        if (ascii_message[i] * key[1] + ascii_message[i + 1] * key[4] + ascii_message[i + 2] * key[7] >= 1024):
+            print(f" {ascii_message[i] * key[1] + ascii_message[i + 1] * key[4] + ascii_message[i + 2] * key[7]}", end = "")
+        if (ascii_message[i] * key[2] + ascii_message[i + 1] * key[5] + ascii_message[i + 2] * key[8] >= 1024):
+            print(f" {ascii_message[i] * key[2] + ascii_message[i + 1] * key[5] + ascii_message[i + 2] * key[8]}", end = "")
+        i += 3
+        if (i < len(ascii_message)):
+            print(" ", end = "")
+    print("")
+
+def get_inverted_key(key):
+    inverted = [1, 0, 0, 0, 1, 0, 0, 0, 1]
+
+    pivot = key[0]
+    key[0] /= pivot; key[1] /= pivot; key[2] /= pivot
+    inverted[0] /= pivot; inverted[1] /= pivot; inverted[2] /= pivot
+    factor = key[3]; key[3] -= factor * key[0]; key[4] -= factor * key[1]; key[5] -= factor * key[2]
+    inverted[3] -= factor * inverted[0]; inverted[4] -= factor * inverted[1]; inverted[5] -= factor * inverted[2]
+    factor = key[6]; key[6] -= factor * key[0]; key[7] -= factor * key[1]; key[8] -= factor * key[2]
+    inverted[6] -= factor * inverted[0]; inverted[7] -= factor * inverted[1]; inverted[8] -= factor * inverted[2]
+    pivot = key[4]
+    key[3] /= pivot; key[4] /= pivot; key[5] /= pivot
+    inverted[3] /= pivot; inverted[4] /= pivot; inverted[5] /= pivot
+    factor = key[1]; key[0] -= factor * key[3]; key[1] -= factor * key[4]; key[2] -= factor * key[5]
+    inverted[0] -= factor * inverted[3]; inverted[1] -= factor * inverted[4]; inverted[2] -= factor * inverted[5]
+    factor = key[7]; key[6] -= factor * key[3]; key[7] -= factor * key[4]; key[8] -= factor * key[5]
+    inverted[6] -= factor * inverted[3]; inverted[7] -= factor * inverted[4]; inverted[8] -= factor * inverted[5]
+    pivot = key[8]
+    key[6] /= pivot; key[7] /= pivot; key[8] /= pivot
+    inverted[6] /= pivot; inverted[7] /= pivot; inverted[8] /= pivot
+    factor = key[2]; key[0] -= factor * key[6]; key[1] -= factor * key[7]; key[2] -= factor * key[8]
+    inverted[0] -= factor * inverted[6]; inverted[1] -= factor * inverted[7]; inverted[2] -= factor * inverted[8]
+    factor = key[5]; key[3] -= factor * key[6]; key[4] -= factor * key[7]; key[5] -= factor * key[8]
+    inverted[3] -= factor * inverted[6]; inverted[4] -= factor * inverted[7]; inverted[5] -= factor * inverted[8]
+    return inverted
+
+def decryption(ascii_message, key_char):
+    identity_pad = [1, 0, 0, 0, 1, 0, 0, 0, 1]
+    key = [ord(c) for c in key_char]
+    key += identity_pad[len(key):9]
+    inverted = get_inverted_key(key)
+    crypted_nb = []
+    number = 0
+    i = 0
+
+    for j in ascii_message:
+        if (j == " "):
+            crypted_nb.append(number)
+            number = 0
+            continue
+        number = number * 10 + int(j)
+    if number != 0:
+        crypted_nb.append(number)
+    print(f"Key matrix:\n{inverted[0]:.3f}\t{inverted[1]:.3f}\t{inverted[2]:.3f}")
+    print(f"{inverted[3]:.3f}\t{inverted[4]:.3f}\t{inverted[5]:.3f}")
+    print(f"{inverted[6]:.3f}\t{inverted[7]:.3f}\t{inverted[8]:.3f}\n\nDecrypted message:")
+    while (i < len(crypted_nb)):
+        if (round(inverted[0] * crypted_nb[i] + inverted[3] * crypted_nb[i + 1] + inverted[6] * crypted_nb[i + 2]) > 0):
+            print(chr(round(inverted[0] * crypted_nb[i] + inverted[3] * crypted_nb[i + 1] + inverted[6] * crypted_nb[i + 2])), end = "")
+        if (round(inverted[1] * crypted_nb[i] + inverted[4] * crypted_nb[i + 1] + inverted[7] * crypted_nb[i + 2]) > 0):
+            print(chr(round(inverted[1] * crypted_nb[i] + inverted[4] * crypted_nb[i + 1] + inverted[7] * crypted_nb[i + 2])), end = "")
+        if (round(inverted[2] * crypted_nb[i] + inverted[5] * crypted_nb[i + 1] + inverted[8] * crypted_nb[i + 2]) > 0):
+            print(chr(round(inverted[2] * crypted_nb[i] + inverted[5] * crypted_nb[i + 1] + inverted[8] * crypted_nb[i + 2])), end = "")
+        i += 3
+    print("")
+
+def cipher():
+    ac = len(sys.argv)
+    av = sys.argv
+
+    if (ac == 2 and av[1] == '-h'):
+        print("USAGE\n    ./103cipher message key flag\n\nDESCRIPTION")
+        print("    message     a message, made of ASCII characters")
+        print("    key         the encryption key, made of ASCII characters")
+        print("    flag        0 for the message to be encrypted, 1 to be decrypted")
+        return
+
+    if (ac != 4 or (av[3] != "0" and av[3] != "1")):
+        exit(84)
+    if (av[3] == "0"):
+        encryption(av[1], av[2])
+        return
+    if (av[3] == "1"):
+        for c in av[1]:
+            if c != " " and not ('0' <= c <= '9'):
+                exit(84)
+        decryption(av[1], av[2])
+        return
+
+cipher()
